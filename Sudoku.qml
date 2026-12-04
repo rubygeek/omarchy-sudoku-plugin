@@ -21,6 +21,7 @@ Item {
   property bool storageReady: false
   property bool saveHydrated: false
   property bool statsHydrated: false
+  property bool statsWritable: false
   property bool hasSave: false
   property bool dealing: false
   property var saved: null
@@ -93,13 +94,9 @@ Item {
     root.maybeReady()
   }
 
-  function hydrateStats(raw) {
-    var parsed = Storage.parseStats(raw)
-    if (raw && String(raw).trim()) {
-      root.stats = parsed
-    } else if (!root.statsHydrated) {
-      root.stats = parsed
-    }
+  function hydrateStats(parsed, missing) {
+    root.statsWritable = parsed !== null || missing
+    if (parsed !== null) root.stats = parsed
     root.statsHydrated = true
     root.maybeReady()
   }
@@ -159,7 +156,7 @@ Item {
   }
 
   function flushStats() {
-    if (!root.storageReady) return
+    if (!root.storageReady || !root.statsWritable) return
     statsFile.setText(JSON.stringify(root.stats, null, 2) + "\n")
   }
 
@@ -454,8 +451,10 @@ Item {
     watchChanges: false
     atomicWrites: true
     printErrors: false
-    onLoaded: root.hydrateStats(statsFile.text())
-    onLoadFailed: root.hydrateStats("")
+    onLoaded: root.hydrateStats(Storage.parseStats(statsFile.text()), false)
+    onLoadFailed: function(error) {
+      root.hydrateStats(null, error === FileViewError.FileNotFound)
+    }
   }
 
   Timer {
@@ -480,10 +479,7 @@ Item {
   }
 
   Component.onCompleted: mkdirProc.running = true
-  Component.onDestruction: {
-    root.flushSave()
-    root.flushStats()
-  }
+  Component.onDestruction: root.flushSave()
 
   PanelWindow {
     id: panel

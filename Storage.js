@@ -102,10 +102,10 @@ function parse(raw) {
 
 function parseStats(raw) {
   var stats = emptyStats()
-  if (!raw || !String(raw).trim()) return stats
+  if (!raw || !String(raw).trim()) return null
   try {
     var data = JSON.parse(raw)
-    if (!data || data.version !== 1) return stats
+    if (!data || data.version !== 1) return null
     stats.classicWins = data.classicWins || 0
     stats.classicBestMs = data.classicBestMs || {}
     stats.challengeBestRound = data.challengeBestRound || 0
@@ -114,7 +114,7 @@ function parseStats(raw) {
     stats.challengeTotalMistakes = data.challengeTotalMistakes || 0
     stats.challengeRuns = data.challengeRuns || 0
   } catch (e) {
-    return emptyStats()
+    return null
   }
   return stats
 }
