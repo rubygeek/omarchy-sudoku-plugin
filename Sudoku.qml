@@ -3,6 +3,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
 import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "Sudoku.js" as Sudoku
 import "Game.js" as Game
@@ -38,13 +39,13 @@ Item {
   readonly property string dataDir: Quickshell.env("HOME") + "/.local/share/omarchy-sudoku"
   readonly property var config: Challenge.defaultConfig()
 
-  property color background: Color.menu.background
-  property color foreground: Color.menu.text
-  property color border: Color.menu.border
+  property color background: Commons.Color.menu.background
+  property color foreground: Commons.Color.menu.text
+  property color border: Commons.Color.menu.border
   property var borderSpec: Border.surfaceSpec("menu", "border", border, Math.max(1, Style.space(2)))
-  property color scrim: Color.menu.scrim
-  property color selectedBackground: Color.menu.selectedBackground
-  property color selectedText: Color.menu.selectedText
+  property color scrim: Commons.Color.menu.scrim
+  property color selectedBackground: Commons.Color.menu.selectedBackground
+  property color selectedText: Commons.Color.menu.selectedText
   readonly property int cornerRadius: Style.cornerRadius
   property string fontFamily: Style.font.menuFamily
   property int contentMargin: Style.spacing.panelPadding
@@ -559,16 +560,16 @@ Item {
               height: Style.space(22)
               width: modeBadgeText.implicitWidth + Style.space(16)
               radius: Style.cornerRadius > 0 ? Math.max(2, Style.cornerRadius) : 0
-              color: Util.alpha(Color.accent, 0.14)
+              color: Util.alpha(Commons.Color.accent, 0.14)
               border.width: 1
-              border.color: Util.alpha(Color.accent, 0.45)
+              border.color: Util.alpha(Commons.Color.accent, 0.45)
 
               Text {
                 id: modeBadgeText
                 anchors.centerIn: parent
                 text: (root.state.mode === "challenge" ? "SURVIVAL" : "CLASSIC")
                       + " · " + root.levelName(root.state.difficulty).toUpperCase()
-                color: Color.accent
+                color: Commons.Color.accent
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
                 font.bold: true
@@ -581,9 +582,9 @@ Item {
               height: Style.space(22)
               width: lockBadgeText.implicitWidth + Style.space(14)
               radius: Style.cornerRadius > 0 ? Math.max(2, Style.cornerRadius) : 0
-              color: Util.alpha(Color.accent, 0.22)
+              color: Util.alpha(Commons.Color.accent, 0.22)
               border.width: 1
-              border.color: Color.accent
+              border.color: Commons.Color.accent
 
               Text {
                 id: lockBadgeText
@@ -669,7 +670,7 @@ Item {
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
               text: "SUDOKU CHALLENGE"
-              color: Color.accent
+              color: Commons.Color.accent
               font.family: root.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -718,7 +719,7 @@ Item {
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
               text: "SELECT DIFFICULTY"
-              color: Color.accent
+              color: Commons.Color.accent
               font.family: root.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -781,7 +782,7 @@ Item {
               width: parent.width
               horizontalAlignment: Text.AlignHCenter
               text: "STATISTICS"
-              color: Color.accent
+              color: Commons.Color.accent
               font.family: root.fontFamily
               font.pixelSize: Style.font.title
               font.bold: true
@@ -838,8 +839,8 @@ Item {
                       : root.state.screen === "won" ? "PUZZLE COMPLETE"
                       : "ROUND CLEAR"
                   color: root.dealing ? root.foreground
-                       : root.state.screen === "lost" ? Color.urgent
-                       : Color.accent
+                       : root.state.screen === "lost" ? Commons.Color.urgent
+                       : Commons.Color.accent
                   font.family: root.fontFamily
                   font.pixelSize: Style.font.heading
                   font.bold: true
@@ -919,8 +920,8 @@ Item {
                 title: root.state.mode === "challenge" ? "LIVES" : "MISTAKES"
                 value: root.livesLabel(root.state)
                 valueColor: root.state.mode === "challenge"
-                            ? Color.urgent
-                            : (root.state.mistakes > 0 ? Color.urgent : root.foreground)
+                            ? Commons.Color.urgent
+                            : (root.state.mistakes > 0 ? Commons.Color.urgent : root.foreground)
               }
               StatChip {
                 title: "ROUND"
@@ -930,7 +931,7 @@ Item {
               StatChip {
                 title: "HINTS"
                 value: String(root.state.hintsLeft || 0)
-                valueColor: (root.state.hintsLeft || 0) > 0 ? Color.accent : root.foreground
+                valueColor: (root.state.hintsLeft || 0) > 0 ? Commons.Color.accent : root.foreground
               }
             }
 
@@ -998,9 +999,9 @@ Item {
 
                     color: {
                       if (!cell) return root.background
-                      if (cell.selected) return Qt.tint(root.background, Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.32))
-                      if (cell.wrong) return Qt.tint(root.background, Qt.rgba(Color.urgent.r, Color.urgent.g, Color.urgent.b, 0.20))
-                      if (cell.same) return Qt.tint(root.background, Qt.rgba(Color.accent.r, Color.accent.g, Color.accent.b, 0.18))
+                      if (cell.selected) return Qt.tint(root.background, Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.32))
+                      if (cell.wrong) return Qt.tint(root.background, Qt.rgba(Commons.Color.urgent.r, Commons.Color.urgent.g, Commons.Color.urgent.b, 0.20))
+                      if (cell.same) return Qt.tint(root.background, Qt.rgba(Commons.Color.accent.r, Commons.Color.accent.g, Commons.Color.accent.b, 0.18))
                       if (isHovered) return Qt.tint(root.background, Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.13))
                       if (cell.peer) return Qt.tint(root.background, Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.07))
                       return root.background
@@ -1014,9 +1015,9 @@ Item {
                     }
                     border.color: {
                       if (!cell) return "transparent"
-                      if (cell.wrong && !cell.selected) return Color.urgent
-                      if (cell.same && !cell.selected) return Util.alpha(Color.accent, 0.55)
-                      return Color.accent
+                      if (cell.wrong && !cell.selected) return Commons.Color.urgent
+                      if (cell.same && !cell.selected) return Util.alpha(Commons.Color.accent, 0.55)
+                      return Commons.Color.accent
                     }
 
                     // Placed or Given Digit
@@ -1027,10 +1028,10 @@ Item {
                       color: !cellItem.cell
                              ? root.foreground
                              : cellItem.cell.wrong
-                               ? Color.urgent
+                               ? Commons.Color.urgent
                                : cellItem.cell.given
                                  ? root.foreground
-                                 : Color.accent
+                                 : Commons.Color.accent
                       font.family: root.fontFamily
                       font.pixelSize: Math.max(15, Math.round(boardGrid.cellSize * 0.54))
                       font.bold: true
@@ -1062,7 +1063,7 @@ Item {
                               anchors.centerIn: parent
                               visible: noteSlot.hasBit
                               text: String(noteSlot.index + 1)
-                              color: Color.accent
+                              color: Commons.Color.accent
                               opacity: 0.9
                               font.family: root.fontFamily
                               font.pixelSize: Math.max(8, Math.floor(boardGrid.cellSize * 0.24))
@@ -1244,16 +1245,16 @@ Item {
                   opacity: completed && !isLocked ? 0.42 : 1.0
 
                   color: {
-                    if (numMouse.pressed) return Util.alpha(Color.accent, 0.35)
-                    if (isLocked) return Util.alpha(Color.accent, 0.26)
+                    if (numMouse.pressed) return Util.alpha(Commons.Color.accent, 0.35)
+                    if (isLocked) return Util.alpha(Commons.Color.accent, 0.26)
                     if (numMouse.containsMouse) return Util.alpha(root.foreground, 0.14)
-                    if (isActive) return Util.alpha(Color.accent, 0.14)
+                    if (isActive) return Util.alpha(Commons.Color.accent, 0.14)
                     return Style.normalFill
                   }
 
                   border.width: isLocked ? 2 : 1
                   border.color: {
-                    if (isLocked || isActive) return Color.accent
+                    if (isLocked || isActive) return Commons.Color.accent
                     if (numMouse.containsMouse) return Util.alpha(root.foreground, 0.38)
                     return Util.alpha(root.foreground, 0.14)
                   }
@@ -1265,7 +1266,7 @@ Item {
                     Text {
                       anchors.horizontalCenter: parent.horizontalCenter
                       text: String(numKey.digit)
-                      color: numKey.isLocked || numKey.isActive ? Color.accent : root.foreground
+                      color: numKey.isLocked || numKey.isActive ? Commons.Color.accent : root.foreground
                       font.family: root.fontFamily
                       font.pixelSize: Style.font.heading
                       font.bold: true
@@ -1274,7 +1275,7 @@ Item {
                     Text {
                       anchors.horizontalCenter: parent.horizontalCenter
                       text: numKey.completed ? "✓" : String(numKey.remaining)
-                      color: numKey.completed ? Color.accent : root.foreground
+                      color: numKey.completed ? Commons.Color.accent : root.foreground
                       opacity: numKey.completed ? 0.9 : 0.55
                       font.family: root.fontFamily
                       font.pixelSize: Math.max(9, Style.font.caption - 1)
@@ -1331,15 +1332,15 @@ Item {
     width: hdrBtnRow.implicitWidth + Style.space(16)
     radius: Style.cornerRadius > 0 ? Math.max(3, Style.cornerRadius) : 0
     color: hdrMouse.pressed
-           ? Util.alpha(Color.accent, 0.28)
+           ? Util.alpha(Commons.Color.accent, 0.28)
            : hdrBtn.activeState
-             ? Util.alpha(Color.accent, 0.18)
+             ? Util.alpha(Commons.Color.accent, 0.18)
              : hdrMouse.containsMouse
                ? Util.alpha(root.foreground, 0.12)
                : Style.normalFill
     border.width: 1
     border.color: hdrBtn.activeState
-                  ? Color.accent
+                  ? Commons.Color.accent
                   : hdrMouse.containsMouse
                     ? Util.alpha(root.foreground, 0.35)
                     : Util.alpha(root.foreground, 0.14)
@@ -1352,7 +1353,7 @@ Item {
       Text {
         anchors.verticalCenter: parent.verticalCenter
         text: hdrBtn.label
-        color: hdrBtn.activeState ? Color.accent : root.foreground
+        color: hdrBtn.activeState ? Commons.Color.accent : root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.bodySmall
         font.bold: hdrBtn.activeState
@@ -1392,14 +1393,14 @@ Item {
     opacity: pill.enabledState ? 1.0 : 0.4
     color: {
       if (!pill.enabledState) return Style.normalFill
-      if (pillMouse.pressed) return Util.alpha(Color.accent, 0.30)
-      if (pill.activeState) return Util.alpha(Color.accent, 0.20)
+      if (pillMouse.pressed) return Util.alpha(Commons.Color.accent, 0.30)
+      if (pill.activeState) return Util.alpha(Commons.Color.accent, 0.20)
       if (pillMouse.containsMouse) return Util.alpha(root.foreground, 0.13)
       return Style.normalFill
     }
     border.width: pill.activeState ? 2 : 1
     border.color: {
-      if (pill.activeState) return Color.accent
+      if (pill.activeState) return Commons.Color.accent
       if (pill.enabledState && pillMouse.containsMouse) return Util.alpha(root.foreground, 0.38)
       return Util.alpha(root.foreground, 0.14)
     }
@@ -1415,7 +1416,7 @@ Item {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: pill.iconGlyph
-          color: pill.urgentAccent ? Color.urgent : (pill.activeState ? Color.accent : root.foreground)
+          color: pill.urgentAccent ? Commons.Color.urgent : (pill.activeState ? Commons.Color.accent : root.foreground)
           font.family: root.fontFamily
           font.pixelSize: Style.font.body
           font.bold: true
@@ -1425,7 +1426,7 @@ Item {
           visible: pill.badge !== ""
           anchors.verticalCenter: parent.verticalCenter
           text: pill.badge
-          color: pill.activeState ? Color.accent : root.foreground
+          color: pill.activeState ? Commons.Color.accent : root.foreground
           opacity: 0.6
           font.family: root.fontFamily
           font.pixelSize: Math.max(9, Style.font.caption - 1)
@@ -1435,7 +1436,7 @@ Item {
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
         text: pill.label
-        color: pill.activeState ? Color.accent : root.foreground
+        color: pill.activeState ? Commons.Color.accent : root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
         font.bold: pill.activeState
@@ -1463,7 +1464,7 @@ Item {
     height: row.sublabel !== "" ? Style.space(48) : Style.space(38)
     radius: Style.cornerRadius
     color: rowMouse.pressed
-           ? Util.alpha(Color.accent, 0.28)
+           ? Util.alpha(Commons.Color.accent, 0.28)
            : chosen
              ? root.selectedBackground
              : rowMouse.containsMouse
@@ -1535,7 +1536,7 @@ Item {
       anchors.rightMargin: Style.space(12)
       anchors.verticalCenter: parent.verticalCenter
       text: statRecRow.value
-      color: statRecRow.accentValue ? Color.accent : root.foreground
+      color: statRecRow.accentValue ? Commons.Color.accent : root.foreground
       font.family: root.fontFamily
       font.pixelSize: Style.font.body
       font.bold: true
