@@ -32,6 +32,7 @@ Item {
   property var digitCounts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
   property var deal: null
   property var teachingHint: undefined
+  property int _teachCalls: 0
   property int menuCursor: 0
   property int difficultyCursor: 0
   property int activeDigit: 0
@@ -106,9 +107,9 @@ Item {
   function commit(next, options) {
     var prev = root.state
     var opts = options || {}
-    console.log("COMMIT: next.teachingHint =", next.teachingHint)
+    console.log("COMMIT: called, next.teachingHint =", next ? next.teachingHint : "next is null")
     root.state = next
-    root.teachingHint = next.teachingHint
+    root.teachingHint = next ? next.teachingHint : undefined
     console.log("COMMIT: root.teachingHint =", root.teachingHint)
     root.cells = Game.cells(next)
     root.digitCounts = Game.digitCounts(next)
@@ -1265,9 +1266,15 @@ Item {
                   badge: "!"
                   enabledState: !root.state.paused
                   onClicked: {
-                    console.log("TEACH CLICKED, root.teachingHint before:", root.teachingHint)
-                    root.commit(Game.teachingHint(root.state))
-                    console.log("TEACH CLICKED, root.teachingHint after:", root.teachingHint)
+                    console.log("TEACH CLICKED, root.state:", root.state ? "exists" : "null")
+                    root._teachCalls = root._teachCalls + 1
+                    var result = Game.teachingHint(root.state)
+                    console.log("TEACH CLICKED, Game.teachingHint returned:", result ? "state with th" : "null/unchanged")
+                    if (result && result.teachingHint) {
+                      console.log("TEACH CLICKED, result.teachingHint:", result.teachingHint.technique)
+                    }
+                    root.commit(result)
+                    console.log("TEACH CLICKED, root.teachingHint after commit:", root.teachingHint)
                     keyCatcher.forceActiveFocus()
                   }
                 }
@@ -1377,10 +1384,18 @@ Item {
               spacing: Style.spacing.sm
               Text {
                 id: debugText
-                text: "DEBUG: th=" + (root.teachingHint ? root.teachingHint.technique : "null") + " | state.th=" + (root.state.teachingHint ? root.state.teachingHint.technique : "null")
+                text: "DEBUG: root.th=" + (root.teachingHint ? root.teachingHint.technique : "null") + " | state.th=" + (root.state.teachingHint ? root.state.teachingHint.technique : "null") + " | calls=" + root._teachCalls
                 color: "yellow"
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.caption
+              }
+              // Background for debug text
+              Rectangle {
+                anchors.fill: debugText
+                anchors.margins: -4
+                color: "black"
+                z: -1
+                radius: 4
               }
               Rectangle {
                 width: 1; height: Style.space(20)
