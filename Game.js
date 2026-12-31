@@ -324,7 +324,7 @@ function teachingHint(state) {
   var next = withHistory(state)
   next.teachingHint = th
   next.selected = th.cell
-  next.hintsLeft = Math.max(0, (next.hintsLeft || 0) - 1)
+  // Teaching hint is FREE - no hint cost
   return next
 }
 

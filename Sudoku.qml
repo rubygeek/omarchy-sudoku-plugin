@@ -1259,7 +1259,7 @@ Item {
                   iconGlyph: "💡"
                   label: ""
                   badge: "!"
-                  enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
+                  enabledState: !root.state.paused
                   onClicked: {
                     root.commit(Game.teachingHint(root.state))
                     keyCatcher.forceActiveFocus()
