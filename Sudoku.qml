@@ -1166,7 +1166,7 @@ Item {
               spacing: Style.spacing.xs
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "↶"
                 label: "Undo"
@@ -1179,7 +1179,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "↷"
                 label: "Redo"
@@ -1192,7 +1192,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "⌫"
                 label: "Erase"
@@ -1203,7 +1203,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "✎"
                 label: root.state.notesMode ? "Notes ON" : "Notes"
@@ -1217,7 +1217,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "★"
                 label: "Hint (" + (root.state.hintsLeft || 0) + ")"
@@ -1230,7 +1230,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 4) / 5
+                width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "💡"
                 label: "Teach"
@@ -1320,6 +1320,129 @@ Item {
                         root.enterDigit(numKey.digit)
                       }
                     }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // Teaching Hint Bar (shows below numpad when active)
+        Rectangle {
+          id: teachingHintBar
+          width: parent.width
+          height: root.state.teachingHint !== undefined ? teachingHintBarContent.implicitHeight + Style.space(16) : 0
+          color: Commons.Color.accent
+          opacity: root.state.teachingHint ? 0.95 : 0
+          Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+          visible: root.state.teachingHint !== undefined
+
+          Column {
+            id: teachingHintBarContent
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - Style.space(24)
+            spacing: Style.spacing.xs
+
+            Row {
+              spacing: Style.spacing.sm
+              Text {
+                text: root.state.teachingHint ? ("💡 " + root.state.teachingHint.technique) : ""
+                color: root.background
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.body
+                font.bold: true
+              }
+              Rectangle {
+                width: 1; height: Style.space(20)
+                color: Util.alpha(root.background, 0.3)
+              }
+              Text {
+                text: root.state.teachingHint ? ("Rank " + root.state.teachingHint.rank) : ""
+                color: root.background
+                opacity: 0.8
+                font.family: root.fontFamily
+                font.pixelSize: Style.font.caption
+                font.bold: true
+              }
+            }
+
+            Text {
+              width: parent.width
+              wrapMode: Text.WordWrap
+              text: root.state.teachingHint ? root.state.teachingHint.explanation : ""
+              color: root.background
+              font.family: root.fontFamily
+              font.pixelSize: Style.font.bodySmall
+              lineHeight: 1.3
+            }
+
+            Row {
+              spacing: Style.spacing.sm
+              Rectangle {
+                id: gotItBtn
+                width: (parent.width - Style.spacing.sm) / 2
+                height: Style.space(36)
+                radius: Style.cornerRadius
+                color: Util.alpha(root.background, 0.2)
+                border.width: 1
+                border.color: root.background
+
+                Text {
+                  anchors.centerIn: parent
+                  text: "Got it"
+                  color: root.background
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+
+                MouseArea {
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: root.commit(clearTeachingHint(root.state))
+                }
+              }
+
+              Rectangle {
+                id: applyBtn
+                width: (parent.width - Style.spacing.sm) / 2
+                height: Style.space(36)
+                radius: Style.cornerRadius
+                color: root.background
+                border.width: 2
+                border.color: Commons.Color.accent
+
+                Text {
+                  anchors.centerIn: parent
+                  text: (root.state.teachingHint && root.state.teachingHint.digit > 0) ? "Apply" : "Dismiss"
+                  color: Commons.Color.accent
+                  font.family: root.fontFamily
+                  font.pixelSize: Style.font.body
+                  font.bold: true
+                }
+
+                MouseArea {
+                  anchors.fill: parent
+                  hoverEnabled: true
+                  cursorShape: Qt.PointingHandCursor
+                  onClicked: {
+                    if (root.state.teachingHint && root.state.teachingHint.digit > 0) {
+                      var state = root.state
+                      var next = withHistory(state)
+                      var idx = root.state.teachingHint.cell
+                      next.selected = idx
+                      next.board[idx] = root.state.teachingHint.digit
+                      next.notes[idx] = 0
+                      next.notes = Game.clearPeerNotes(next.notes, idx, root.state.teachingHint.digit)
+                      next = Game.finishIfNeeded(next)
+                      next = clearTeachingHint(next)
+                      root.commit(next)
+                    } else {
+                      root.commit(clearTeachingHint(root.state))
+                    }
+                    keyCatcher.forceActiveFocus()
                   }
                 }
               }
@@ -1600,103 +1723,6 @@ Item {
         font.pixelSize: Style.font.body
         font.bold: true
       }
-    }
-  }
-
-  // Teaching Hint Popup
-  Rectangle {
-    id: teachingHintPopup
-    anchors.centerIn: parent
-    width: Math.min(parent.width * 0.9, Style.space(400))
-    height: teachingHintContent.height + Style.space(32)
-    radius: Style.cornerRadius
-    color: Style.base
-    border.width: 2
-    border.color: Commons.Color.accent
-    visible: root.state.teachingHint !== undefined
-    opacity: root.state.teachingHint ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
-    z: 100
-
-    Column {
-      id: teachingHintContent
-      anchors.centerIn: parent
-      width: parent.width - Style.space(24)
-      spacing: Style.spacing.md
-
-      Row {
-        spacing: Style.spacing.sm
-        Text {
-          text: root.state.teachingHint ? ("💡 " + root.state.teachingHint.technique) : ""
-          color: Commons.Color.accent
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.title
-          font.bold: true
-        }
-        Rectangle {
-          width: 1; height: Style.space(24)
-          color: Util.alpha(root.foreground, 0.2)
-          visible: root.state.teachingHint !== undefined
-        }
-        Text {
-          text: root.state.teachingHint ? ("Rank " + root.state.teachingHint.rank) : ""
-          color: root.foreground
-          opacity: 0.7
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.caption
-          font.bold: true
-        }
-      }
-
-      Text {
-        width: parent.width
-        wrapMode: Text.WordWrap
-        text: root.state.teachingHint ? root.state.teachingHint.explanation : ""
-        color: root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.body
-        lineHeight: 1.4
-      }
-
-      Row {
-        spacing: Style.spacing.sm
-        visible: root.state.teachingHint !== undefined
-        Button {
-          text: "Got it"
-          onClicked: {
-            root.commit(clearTeachingHint(root.state))
-          }
-          width: (parent.width - Style.spacing.sm) / 2
-        }
-        Button {
-          text: "Apply"
-          onClicked: {
-            // Apply the hint: fill in the digit if it's a single, or just acknowledge
-            if (root.state.teachingHint.digit > 0) {
-              var state = root.state
-              var next = withHistory(state)
-              var idx = root.state.teachingHint.cell
-              next.selected = idx
-              next.board[idx] = root.state.teachingHint.digit
-              next.notes[idx] = 0
-              next.notes = Game.clearPeerNotes(next.notes, idx, root.state.teachingHint.digit)
-              next = Game.finishIfNeeded(next)
-              next = clearTeachingHint(next)
-              root.commit(next)
-            } else {
-              root.commit(clearTeachingHint(root.state))
-            }
-            keyCatcher.forceActiveFocus()
-          }
-          width: (parent.width - Style.spacing.sm) / 2
-        }
-      }
-    }
-
-    // Dim background
-    MouseArea {
-      anchors.fill: parent
-      onClicked: root.commit(clearTeachingHint(root.state))
     }
   }
 
