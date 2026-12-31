@@ -317,6 +317,10 @@ Item {
       root.state = Object.assign({}, root.state, { screen: "difficulty" })
     } else if (item.id === "challenge") root.startChallenge()
     else if (item.id === "stats") root.state = Object.assign({}, root.state, { screen: "stats" })
+    else if (item.id === "abandon") {
+      root.clearSave()
+      root.showMenu()
+    }
     else if (item.id === "quit") root.dismiss()
   }
 
@@ -334,6 +338,7 @@ Item {
     items.push({ id: "classic", label: "Classic", sub: "Easy · Moderate · Medium · Hard" })
     items.push({ id: "challenge", label: "Survival Challenge", sub: "3 lives · progressive difficulty" })
     items.push({ id: "stats", label: "Statistics", sub: "Best times & survival records" })
+    if (root.canContinue()) items.push({ id: "abandon", label: "Abandon Game", sub: "Quit current game without saving" })
     items.push({ id: "quit", label: "Quit", sub: "Save and close overlay" })
     return items
   }
@@ -1151,6 +1156,17 @@ Item {
                       sublabel: "Shortcut: Esc"
                       chosen: false
                       onClicked: root.showMenu()
+                    }
+
+                    MenuRow {
+                      width: parent.width
+                      label: "✖ Abandon Game"
+                      sublabel: "Quit without saving"
+                      chosen: false
+                      onClicked: {
+                        root.clearSave()
+                        root.showMenu()
+                      }
                     }
                   }
                 }
