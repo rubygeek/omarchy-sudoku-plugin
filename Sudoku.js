@@ -8,6 +8,7 @@ var PEERS = buildPeers(UNITS)
 
 var TARGETS = {
   easy: { min: 36, max: 40, rank: 1 },
+  moderate: { min: 34, max: 35, rank: 2 },
   medium: { min: 30, max: 35, rank: 2 },
   hard: { min: 25, max: 29, rank: 3 },
   expert: { min: 22, max: 24, rank: 4 },
@@ -483,6 +484,7 @@ function bandMatches(difficulty, rated) {
   if (!target) return false
   if (rated.givens < target.min || rated.givens > target.max) return false
   if (difficulty === "easy") return rated.solved && rated.rank <= 1
+  if (difficulty === "moderate") return rated.solved && rated.rank <= 2
   if (difficulty === "medium") return rated.solved && rated.rank === 2
   if (difficulty === "hard") return rated.solved && rated.rank === 3
   if (difficulty === "expert") return rated.givens >= target.min && rated.givens <= target.max
@@ -491,6 +493,7 @@ function bandMatches(difficulty, rated) {
 
 function rankTooHigh(difficulty, rated) {
   if (difficulty === "easy") return rated.rank > 1
+  if (difficulty === "moderate") return rated.rank > 2
   if (difficulty === "medium") return rated.rank > 2
   if (difficulty === "hard") return rated.rank > 3
   return false

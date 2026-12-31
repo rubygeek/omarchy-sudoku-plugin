@@ -38,6 +38,14 @@ test("easy puzzles stay in band and are unique", function () {
   assert.ok(puzzle.rank <= 1)
 })
 
+test("moderate puzzles sit between easy and medium", function () {
+  const puzzle = Sudoku.generate("moderate", 3)
+  assert.equal(puzzle.matched, true)
+  assert.equal(Sudoku.countSolutions(puzzle.board, 2), 1)
+  assert.ok(puzzle.givens >= 34 && puzzle.givens <= 35, "givens " + puzzle.givens)
+  assert.ok(puzzle.rank <= 2, "rank " + puzzle.rank)
+})
+
 test("medium and hard puzzles hit their bands", function () {
   const medium = Sudoku.generate("medium", 1)
   assert.equal(medium.matched, true)

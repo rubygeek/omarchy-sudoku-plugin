@@ -276,6 +276,7 @@ Item {
 
   function levelName(difficulty) {
     if (difficulty === "medium") return "Medium"
+    if (difficulty === "moderate") return "Moderate"
     if (difficulty === "hard") return "Hard"
     if (difficulty === "expert") return "Expert"
     if (difficulty === "extreme") return "Extreme"
@@ -321,15 +322,16 @@ Item {
 
   function activateDifficulty() {
     if (root.difficultyCursor === 0) root.startClassic("easy")
-    else if (root.difficultyCursor === 1) root.startClassic("medium")
-    else if (root.difficultyCursor === 2) root.startClassic("hard")
+    else if (root.difficultyCursor === 1) root.startClassic("moderate")
+    else if (root.difficultyCursor === 2) root.startClassic("medium")
+    else if (root.difficultyCursor === 3) root.startClassic("hard")
     else root.showMenu()
   }
 
   function menuModel() {
     var items = []
     if (root.canContinue()) items.push({ id: "continue", label: "Continue", sub: root.continueSubtitle() })
-    items.push({ id: "classic", label: "Classic", sub: "Easy · Medium · Hard" })
+    items.push({ id: "classic", label: "Classic", sub: "Easy · Moderate · Medium · Hard" })
     items.push({ id: "challenge", label: "Survival Challenge", sub: "3 lives · progressive difficulty" })
     items.push({ id: "stats", label: "Statistics", sub: "Best times & survival records" })
     items.push({ id: "quit", label: "Quit", sub: "Save and close overlay" })
@@ -360,7 +362,7 @@ Item {
 
     if (screen === "difficulty") {
       if (event.key === Qt.Key_Escape) root.showMenu()
-      else if (event.key === Qt.Key_Down || lower === "j") root.difficultyCursor = Math.min(3, root.difficultyCursor + 1)
+      else if (event.key === Qt.Key_Down || lower === "j") root.difficultyCursor = Math.min(4, root.difficultyCursor + 1)
       else if (event.key === Qt.Key_Up || lower === "k") root.difficultyCursor = Math.max(0, root.difficultyCursor - 1)
       else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.activateDifficulty()
       else return
@@ -747,27 +749,35 @@ Item {
             }
             MenuRow {
               width: difficultyColumn.width
-              label: "Medium"
-              sublabel: "30–35 givens · pairs & singles"
+              label: "Moderate"
+              sublabel: "34–35 givens · mostly singles"
               chosen: root.difficultyCursor === 1
               onHovered: root.difficultyCursor = 1
               onClicked: { root.difficultyCursor = 1; root.activateDifficulty() }
             }
             MenuRow {
               width: difficultyColumn.width
-              label: "Hard"
-              sublabel: "25–29 givens · advanced deductions"
+              label: "Medium"
+              sublabel: "30–35 givens · pairs & singles"
               chosen: root.difficultyCursor === 2
               onHovered: root.difficultyCursor = 2
               onClicked: { root.difficultyCursor = 2; root.activateDifficulty() }
             }
             MenuRow {
               width: difficultyColumn.width
-              label: "← Back to Menu"
-              sublabel: ""
+              label: "Hard"
+              sublabel: "25–29 givens · advanced deductions"
               chosen: root.difficultyCursor === 3
               onHovered: root.difficultyCursor = 3
               onClicked: { root.difficultyCursor = 3; root.activateDifficulty() }
+            }
+            MenuRow {
+              width: difficultyColumn.width
+              label: "← Back to Menu"
+              sublabel: ""
+              chosen: root.difficultyCursor === 4
+              onHovered: root.difficultyCursor = 4
+              onClicked: { root.difficultyCursor = 4; root.activateDifficulty() }
             }
           }
 
@@ -794,6 +804,7 @@ Item {
 
               StatRecordRow { label: "Classic Wins"; value: String(root.stats.classicWins || 0) }
               StatRecordRow { label: "Best Time · Easy"; value: root.bestTime("easy") }
+              StatRecordRow { label: "Best Time · Moderate"; value: root.bestTime("moderate") }
               StatRecordRow { label: "Best Time · Medium"; value: root.bestTime("medium") }
               StatRecordRow { label: "Best Time · Hard"; value: root.bestTime("hard") }
               StatRecordRow { label: "Survival Best Streak"; value: String(root.stats.challengeBestRound || 0) + " rounds"; accentValue: true }
