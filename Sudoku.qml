@@ -31,8 +31,6 @@ Item {
   property var cells: []
   property var digitCounts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
   property var deal: null
-  property var teachingHint: undefined
-  property int _teachCalls: 0
   property int menuCursor: 0
   property int difficultyCursor: 0
   property int activeDigit: 0
@@ -107,10 +105,7 @@ Item {
   function commit(next, options) {
     var prev = root.state
     var opts = options || {}
-    console.log("COMMIT: called, next.teachingHint =", next ? next.teachingHint : "next is null")
     root.state = next
-    root.teachingHint = next ? next.teachingHint : undefined
-    console.log("COMMIT: root.teachingHint =", root.teachingHint)
     root.cells = Game.cells(next)
     root.digitCounts = Game.digitCounts(next)
     if (prev && prev.mode && prev.status !== "lost" && next.status === "lost") {
@@ -1257,28 +1252,7 @@ Item {
                     keyCatcher.forceActiveFocus()
                   }
                 }
-
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "💡"
-                  label: ""
-                  badge: "!"
-                  enabledState: !root.state.paused
-                  onClicked: {
-                    console.log("TEACH CLICKED, root.state:", root.state ? "exists" : "null")
-                    root._teachCalls = root._teachCalls + 1
-                    var result = Game.teachingHint(root.state)
-                    console.log("TEACH CLICKED, Game.teachingHint returned:", result ? "state with th" : "null/unchanged")
-                    if (result && result.teachingHint) {
-                      console.log("TEACH CLICKED, result.teachingHint:", result.teachingHint.technique)
-                    }
-                    root.commit(result)
-                    console.log("TEACH CLICKED, root.teachingHint after commit:", root.teachingHint)
-                    keyCatcher.forceActiveFocus()
-                  }
                 }
-              }
             }
 
           // Interactive 1–9 Numpad with Remaining Counts
@@ -1358,135 +1332,6 @@ Item {
                         root.enterDigit(numKey.digit)
                       }
                     }
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        // Teaching Hint Bar (shows below numpad when active)
-        Rectangle {
-          id: teachingHintBar
-          width: parent.width
-          height: teachingHintBarContent.implicitHeight + Style.space(16)
-          color: Commons.Color.accent
-          opacity: 0.95
-          visible: true
-
-          Column {
-            id: teachingHintBarContent
-            anchors.horizontalCenter: parent.horizontalCenter
-            width: parent.width - Style.space(24)
-            spacing: Style.spacing.xs
-
-            Row {
-              spacing: Style.spacing.sm
-              Text {
-                id: debugText
-                text: "DEBUG: root.th=" + (root.teachingHint ? root.teachingHint.technique : "null") + " | state.th=" + (root.state.teachingHint ? root.state.teachingHint.technique : "null") + " | calls=" + root._teachCalls
-                color: "yellow"
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-              }
-              // Background for debug text
-              Rectangle {
-                anchors.fill: debugText
-                anchors.margins: -4
-                color: "black"
-                z: -1
-                radius: 4
-              }
-              Rectangle {
-                width: 1; height: Style.space(20)
-                color: Util.alpha(root.background, 0.3)
-              }
-              Text {
-                text: root.teachingHint ? ("Rank " + root.teachingHint.rank) : "—"
-                color: root.background
-                opacity: 0.8
-                font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
-                font.bold: true
-              }
-            }
-
-            Text {
-              width: parent.width
-              wrapMode: Text.WordWrap
-              text: root.teachingHint ? root.teachingHint.explanation : "Click Teach (💡) for technique explanation"
-              color: root.background
-              font.family: root.fontFamily
-              font.pixelSize: Style.font.bodySmall
-              lineHeight: 1.3
-            }
-
-            Row {
-              spacing: Style.spacing.sm
-              Rectangle {
-                id: gotItBtn
-                width: (parent.width - Style.spacing.sm) / 2
-                height: Style.space(36)
-                radius: Style.cornerRadius
-                color: Util.alpha(root.background, 0.2)
-                border.width: 1
-                border.color: root.background
-
-                Text {
-                  anchors.centerIn: parent
-                  text: "Got it"
-                  color: root.background
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
-                  font.bold: true
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: root.commit(clearTeachingHint(root.state))
-                }
-              }
-
-              Rectangle {
-                id: applyBtn
-                width: (parent.width - Style.spacing.sm) / 2
-                height: Style.space(36)
-                radius: Style.cornerRadius
-                color: root.background
-                border.width: 2
-                border.color: Commons.Color.accent
-
-                Text {
-                  anchors.centerIn: parent
-                  text: (root.state.teachingHint && root.state.teachingHint.digit > 0) ? "Apply" : "Dismiss"
-                  color: Commons.Color.accent
-                  font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
-                  font.bold: true
-                }
-
-                MouseArea {
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: {
-                    if (root.teachingHint && root.teachingHint.digit > 0) {
-                      var state = root.state
-                      var next = withHistory(state)
-                      var idx = root.teachingHint.cell
-                      next.selected = idx
-                      next.board[idx] = root.teachingHint.digit
-                      next.notes[idx] = 0
-                      next.notes = Game.clearPeerNotes(next.notes, idx, root.teachingHint.digit)
-                      next = Game.finishIfNeeded(next)
-                      next = clearTeachingHint(next)
-                      root.commit(next)
-                    } else {
-                      root.commit(clearTeachingHint(root.state))
-                    }
-                    keyCatcher.forceActiveFocus()
                   }
                 }
               }
@@ -1768,34 +1613,4 @@ Item {
         font.bold: true
       }
     }
-  }
-
-  function clearTeachingHint(state) {
-    var next = state
-    next.teachingHint = undefined
-    return next
-  }
-
-  function withHistory(state) {
-    var snap = state
-    var past = state.history ? state.history.slice() : []
-    past.push(snapshot(state))
-    return { history: past, future: [] }
-  }
-
-  function snapshot(state) {
-    return {
-      board: state.board.slice(),
-      given: state.given.slice(),
-      solution: state.solution.slice(),
-      notes: state.notes.slice(),
-      selected: state.selected,
-      mistakes: state.mistakes,
-      lives: state.lives,
-      hintsLeft: state.hintsLeft,
-      notesMode: state.notesMode,
-      elapsedMs: state.elapsedMs,
-      startTime: state.startTime
-    }
-  }
 }

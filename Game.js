@@ -316,18 +316,6 @@ function hint(state) {
   return finishIfNeeded(next)
 }
 
-function teachingHint(state) {
-  if (!state || state.screen !== "play" || state.paused) return state
-  var Sudoku = typeof require === "function" ? require("./Sudoku.js") : null
-  var th = Sudoku ? Sudoku.teachingHint(state.board, state.solution) : null
-  if (!th) return state
-  var next = withHistory(state)
-  next.teachingHint = th
-  next.selected = th.cell
-  // Teaching hint is FREE - no hint cost
-  return next
-}
-
 function sameHouse(a, b) {
   if (a === b) return false
   if (Math.floor(a / 9) === Math.floor(b / 9)) return true
@@ -422,7 +410,6 @@ if (typeof module !== "undefined") {
     undo: undo,
     redo: redo,
     hint: hint,
-    teachingHint: teachingHint,
     finishIfNeeded: finishIfNeeded,
     clearPeerNotes: clearPeerNotes,
     cells: cells,
