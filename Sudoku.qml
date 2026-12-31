@@ -319,7 +319,7 @@ Item {
     else if (item.id === "stats") root.state = Object.assign({}, root.state, { screen: "stats" })
     else if (item.id === "abandon") {
       root.clearSave()
-      root.showMenu()
+      root.dismiss()
     }
     else if (item.id === "quit") root.dismiss()
   }
@@ -1165,7 +1165,7 @@ Item {
                       chosen: false
                       onClicked: {
                         root.clearSave()
-                        root.showMenu()
+                        root.dismiss()
                       }
                     }
                   }
@@ -1190,83 +1190,83 @@ Item {
                 spacing: Style.spacing.xs
 
                 ActionPillButton {
-                  width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "↶"
-                label: "Undo"
-                badge: "U"
-                enabledState: !root.state.paused && root.state.history && root.state.history.length > 0
-                onClicked: {
-                  root.commit(Game.undo(root.state))
-                  keyCatcher.forceActiveFocus()
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "↶"
+                  label: ""
+                  badge: "U"
+                  enabledState: !root.state.paused && root.state.history && root.state.history.length > 0
+                  onClicked: {
+                    root.commit(Game.undo(root.state))
+                    keyCatcher.forceActiveFocus()
+                  }
                 }
-              }
 
-              ActionPillButton {
-                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "↷"
-                label: "Redo"
-                badge: "R"
-                enabledState: !root.state.paused && root.state.future && root.state.future.length > 0
-                onClicked: {
-                  root.commit(Game.redo(root.state))
-                  keyCatcher.forceActiveFocus()
+                ActionPillButton {
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "↷"
+                  label: ""
+                  badge: "R"
+                  enabledState: !root.state.paused && root.state.future && root.state.future.length > 0
+                  onClicked: {
+                    root.commit(Game.redo(root.state))
+                    keyCatcher.forceActiveFocus()
+                  }
                 }
-              }
 
-              ActionPillButton {
-                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "⌫"
-                label: "Erase"
-                badge: "0"
-                enabledState: !root.state.paused
-                urgentAccent: true
-                onClicked: root.enterDigit(0)
-              }
-
-              ActionPillButton {
-                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "✎"
-                label: root.state.notesMode ? "Notes ON" : "Notes"
-                badge: "N"
-                activeState: root.state.notesMode === true
-                enabledState: !root.state.paused
-                onClicked: {
-                  root.commit(Game.toggleNotes(root.state))
-                  keyCatcher.forceActiveFocus()
+                ActionPillButton {
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "⌫"
+                  label: ""
+                  badge: "0"
+                  enabledState: !root.state.paused
+                  urgentAccent: true
+                  onClicked: root.enterDigit(0)
                 }
-              }
 
-              ActionPillButton {
-                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "★"
-                label: "Hint (" + (root.state.hintsLeft || 0) + ")"
-                badge: "?"
-                enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
-                onClicked: {
-                  root.commit(Game.hint(root.state))
-                  keyCatcher.forceActiveFocus()
+                ActionPillButton {
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "✎"
+                  label: root.state.notesMode ? "ON" : "OFF"
+                  badge: "N"
+                  activeState: root.state.notesMode === true
+                  enabledState: !root.state.paused
+                  onClicked: {
+                    root.commit(Game.toggleNotes(root.state))
+                    keyCatcher.forceActiveFocus()
+                  }
                 }
-              }
 
-              ActionPillButton {
-                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                height: parent.height
-                iconGlyph: "💡"
-                label: "Teach"
-                badge: "!"
-                enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
-                onClicked: {
-                  root.commit(Game.teachingHint(root.state))
-                  keyCatcher.forceActiveFocus()
+                ActionPillButton {
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "★"
+                  label: String(root.state.hintsLeft || 0)
+                  badge: "?"
+                  enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
+                  onClicked: {
+                    root.commit(Game.hint(root.state))
+                    keyCatcher.forceActiveFocus()
+                  }
+                }
+
+                ActionPillButton {
+                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
+                  height: parent.height
+                  iconGlyph: "💡"
+                  label: ""
+                  badge: "!"
+                  enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
+                  onClicked: {
+                    root.commit(Game.teachingHint(root.state))
+                    keyCatcher.forceActiveFocus()
+                  }
                 }
               }
             }
-          }
 
           // Interactive 1–9 Numpad with Remaining Counts
           Row {
