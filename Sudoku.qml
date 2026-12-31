@@ -1173,16 +1173,24 @@ Item {
               }
             }
 
-            // Interactive Action Toolbar (Undo, Redo, Erase, Notes, Hint)
-            Row {
+            // Interactive Action Toolbar (Undo, Redo, Erase, Notes, Hint, Teach)
+            Flickable {
               id: actionToolbar
               anchors.horizontalCenter: parent.horizontalCenter
               width: Math.min(parent.width, Math.max(boardGrid.width, Style.space(380)))
               height: Style.space(44)
-              spacing: Style.spacing.xs
+              contentWidth: actionToolbarContent.implicitWidth
+              clip: true
+              boundsBehavior: Flickable.StopAtBounds
+              flickableDirection: Flickable.HorizontalFlick
 
-              ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+              Row {
+                id: actionToolbarContent
+                height: parent.height
+                spacing: Style.spacing.xs
+
+                ActionPillButton {
+                  width: (parent.width - Style.spacing.xs * 5) / 6
                 height: parent.height
                 iconGlyph: "↶"
                 label: "Undo"
@@ -1258,9 +1266,10 @@ Item {
                 }
               }
             }
+          }
 
-            // Interactive 1–9 Numpad with Remaining Counts
-            Row {
+          // Interactive 1–9 Numpad with Remaining Counts
+          Row {
               id: numpadRow
               anchors.horizontalCenter: parent.horizontalCenter
               width: Math.min(parent.width, Math.max(boardGrid.width, Style.space(380)))
