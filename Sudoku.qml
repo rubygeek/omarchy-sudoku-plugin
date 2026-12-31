@@ -106,8 +106,10 @@ Item {
   function commit(next, options) {
     var prev = root.state
     var opts = options || {}
+    console.log("COMMIT: next.teachingHint =", next.teachingHint)
     root.state = next
     root.teachingHint = next.teachingHint
+    console.log("COMMIT: root.teachingHint =", root.teachingHint)
     root.cells = Game.cells(next)
     root.digitCounts = Game.digitCounts(next)
     if (prev && prev.mode && prev.status !== "lost" && next.status === "lost") {
@@ -1263,7 +1265,9 @@ Item {
                   badge: "!"
                   enabledState: !root.state.paused
                   onClicked: {
+                    console.log("TEACH CLICKED, root.teachingHint before:", root.teachingHint)
                     root.commit(Game.teachingHint(root.state))
+                    console.log("TEACH CLICKED, root.teachingHint after:", root.teachingHint)
                     keyCatcher.forceActiveFocus()
                   }
                 }
@@ -1372,11 +1376,11 @@ Item {
             Row {
               spacing: Style.spacing.sm
               Text {
-                text: root.teachingHint ? ("💡 " + root.teachingHint.technique) : "NO HINT YET"
-                color: root.background
+                id: debugText
+                text: "DEBUG: th=" + (root.teachingHint ? root.teachingHint.technique : "null") + " | state.th=" + (root.state.teachingHint ? root.state.teachingHint.technique : "null")
+                color: "yellow"
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.body
-                font.bold: true
+                font.pixelSize: Style.font.caption
               }
               Rectangle {
                 width: 1; height: Style.space(20)
@@ -1395,7 +1399,7 @@ Item {
             Text {
               width: parent.width
               wrapMode: Text.WordWrap
-              text: root.teachingHint ? root.teachingHint.explanation : "Click Teach to see hint"
+              text: root.teachingHint ? root.teachingHint.explanation : "Click Teach (💡) for technique explanation"
               color: root.background
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
