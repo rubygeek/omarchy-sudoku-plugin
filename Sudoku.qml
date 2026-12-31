@@ -1190,7 +1190,7 @@ Item {
                 spacing: Style.spacing.xs
 
                 ActionPillButton {
-                  width: (parent.width - Style.spacing.xs * 5) / 6
+                  width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "↶"
                 label: "Undo"
@@ -1203,7 +1203,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "↷"
                 label: "Redo"
@@ -1216,7 +1216,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "⌫"
                 label: "Erase"
@@ -1227,7 +1227,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "✎"
                 label: root.state.notesMode ? "Notes ON" : "Notes"
@@ -1241,7 +1241,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "★"
                 label: "Hint (" + (root.state.hintsLeft || 0) + ")"
@@ -1254,7 +1254,7 @@ Item {
               }
 
               ActionPillButton {
-                width: (parent.width - Style.spacing.xs * 5) / 6
+                width: Math.max(70, (actionToolbar.width - Style.spacing.xs * 5) / 6)
                 height: parent.height
                 iconGlyph: "💡"
                 label: "Teach"
