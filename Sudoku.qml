@@ -1613,4 +1613,5 @@ Item {
         font.bold: true
       }
     }
+  }
 }
