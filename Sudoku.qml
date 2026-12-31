@@ -31,6 +31,7 @@ Item {
   property var cells: []
   property var digitCounts: [0, 0, 0, 0, 0, 0, 0, 0, 0]
   property var deal: null
+  property var teachingHint: undefined
   property int menuCursor: 0
   property int difficultyCursor: 0
   property int activeDigit: 0
@@ -106,6 +107,7 @@ Item {
     var prev = root.state
     var opts = options || {}
     root.state = next
+    root.teachingHint = next.teachingHint
     root.cells = Game.cells(next)
     root.digitCounts = Game.digitCounts(next)
     if (prev && prev.mode && prev.status !== "lost" && next.status === "lost") {
@@ -1356,12 +1358,10 @@ Item {
         Rectangle {
           id: teachingHintBar
           width: parent.width
-          height: root.state.teachingHint !== undefined ? teachingHintBarContent.implicitHeight + Style.space(16) : 0
+          height: teachingHintBarContent.implicitHeight + Style.space(16)
           color: Commons.Color.accent
-          opacity: root.state.teachingHint ? 0.95 : 0
-          Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-          Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-          visible: root.state.teachingHint !== undefined
+          opacity: 0.95
+          visible: true
 
           Column {
             id: teachingHintBarContent
@@ -1372,7 +1372,7 @@ Item {
             Row {
               spacing: Style.spacing.sm
               Text {
-                text: root.state.teachingHint ? ("💡 " + root.state.teachingHint.technique) : ""
+                text: root.teachingHint ? ("💡 " + root.teachingHint.technique) : "NO HINT YET"
                 color: root.background
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.body
@@ -1383,7 +1383,7 @@ Item {
                 color: Util.alpha(root.background, 0.3)
               }
               Text {
-                text: root.state.teachingHint ? ("Rank " + root.state.teachingHint.rank) : ""
+                text: root.teachingHint ? ("Rank " + root.teachingHint.rank) : "—"
                 color: root.background
                 opacity: 0.8
                 font.family: root.fontFamily
@@ -1395,7 +1395,7 @@ Item {
             Text {
               width: parent.width
               wrapMode: Text.WordWrap
-              text: root.state.teachingHint ? root.state.teachingHint.explanation : ""
+              text: root.teachingHint ? root.teachingHint.explanation : "Click Teach to see hint"
               color: root.background
               font.family: root.fontFamily
               font.pixelSize: Style.font.bodySmall
@@ -1453,14 +1453,14 @@ Item {
                   hoverEnabled: true
                   cursorShape: Qt.PointingHandCursor
                   onClicked: {
-                    if (root.state.teachingHint && root.state.teachingHint.digit > 0) {
+                    if (root.teachingHint && root.teachingHint.digit > 0) {
                       var state = root.state
                       var next = withHistory(state)
-                      var idx = root.state.teachingHint.cell
+                      var idx = root.teachingHint.cell
                       next.selected = idx
-                      next.board[idx] = root.state.teachingHint.digit
+                      next.board[idx] = root.teachingHint.digit
                       next.notes[idx] = 0
-                      next.notes = Game.clearPeerNotes(next.notes, idx, root.state.teachingHint.digit)
+                      next.notes = Game.clearPeerNotes(next.notes, idx, root.teachingHint.digit)
                       next = Game.finishIfNeeded(next)
                       next = clearTeachingHint(next)
                       root.commit(next)
