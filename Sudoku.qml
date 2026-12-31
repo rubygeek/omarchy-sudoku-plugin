@@ -1173,86 +1173,77 @@ Item {
               }
             }
 
-            // Interactive Action Toolbar (Undo, Redo, Erase, Notes, Hint, Teach)
-            Flickable {
+            // Interactive Action Toolbar (Undo, Redo, Erase, Notes, Hint)
+            Row {
               id: actionToolbar
               anchors.horizontalCenter: parent.horizontalCenter
               width: Math.min(parent.width, Math.max(boardGrid.width, Style.space(380)))
               height: Style.space(44)
-              contentWidth: actionToolbarContent.implicitWidth
-              clip: true
-              boundsBehavior: Flickable.StopAtBounds
-              flickableDirection: Flickable.HorizontalFlick
+              spacing: Style.spacing.xs
 
-              Row {
-                id: actionToolbarContent
+              ActionPillButton {
+                width: (parent.width - Style.spacing.xs * 4) / 5
                 height: parent.height
-                spacing: Style.spacing.xs
+                iconGlyph: "↶"
+                label: "Undo"
+                badge: "U"
+                enabledState: !root.state.paused && root.state.history && root.state.history.length > 0
+                onClicked: {
+                  root.commit(Game.undo(root.state))
+                  keyCatcher.forceActiveFocus()
+                }
+              }
 
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "↶"
-                  label: ""
-                  badge: "U"
-                  enabledState: !root.state.paused && root.state.history && root.state.history.length > 0
-                  onClicked: {
-                    root.commit(Game.undo(root.state))
-                    keyCatcher.forceActiveFocus()
-                  }
+              ActionPillButton {
+                width: (parent.width - Style.spacing.xs * 4) / 5
+                height: parent.height
+                iconGlyph: "↷"
+                label: "Redo"
+                badge: "R"
+                enabledState: !root.state.paused && root.state.future && root.state.future.length > 0
+                onClicked: {
+                  root.commit(Game.redo(root.state))
+                  keyCatcher.forceActiveFocus()
                 }
+              }
 
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "↷"
-                  label: ""
-                  badge: "R"
-                  enabledState: !root.state.paused && root.state.future && root.state.future.length > 0
-                  onClicked: {
-                    root.commit(Game.redo(root.state))
-                    keyCatcher.forceActiveFocus()
-                  }
-                }
+              ActionPillButton {
+                width: (parent.width - Style.spacing.xs * 4) / 5
+                height: parent.height
+                iconGlyph: "⌫"
+                label: "Erase"
+                badge: "0"
+                enabledState: !root.state.paused
+                urgentAccent: true
+                onClicked: root.enterDigit(0)
+              }
 
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "⌫"
-                  label: ""
-                  badge: "0"
-                  enabledState: !root.state.paused
-                  urgentAccent: true
-                  onClicked: root.enterDigit(0)
+              ActionPillButton {
+                width: (parent.width - Style.spacing.xs * 4) / 5
+                height: parent.height
+                iconGlyph: "✎"
+                label: root.state.notesMode ? "Notes ON" : "Notes"
+                badge: "N"
+                activeState: root.state.notesMode === true
+                enabledState: !root.state.paused
+                onClicked: {
+                  root.commit(Game.toggleNotes(root.state))
+                  keyCatcher.forceActiveFocus()
                 }
+              }
 
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "✎"
-                  label: root.state.notesMode ? "ON" : "OFF"
-                  badge: "N"
-                  activeState: root.state.notesMode === true
-                  enabledState: !root.state.paused
-                  onClicked: {
-                    root.commit(Game.toggleNotes(root.state))
-                    keyCatcher.forceActiveFocus()
-                  }
+              ActionPillButton {
+                width: (parent.width - Style.spacing.xs * 4) / 5
+                height: parent.height
+                iconGlyph: "★"
+                label: "Hint (" + (root.state.hintsLeft || 0) + ")"
+                badge: "?"
+                enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
+                onClicked: {
+                  root.commit(Game.hint(root.state))
+                  keyCatcher.forceActiveFocus()
                 }
-
-                ActionPillButton {
-                  width: Math.max(50, (actionToolbar.width - Style.spacing.xs * 5) / 6)
-                  height: parent.height
-                  iconGlyph: "★"
-                  label: String(root.state.hintsLeft || 0)
-                  badge: "?"
-                  enabledState: !root.state.paused && (root.state.hintsLeft || 0) > 0
-                  onClicked: {
-                    root.commit(Game.hint(root.state))
-                    keyCatcher.forceActiveFocus()
-                  }
-                }
-                }
+              }
             }
 
           // Interactive 1–9 Numpad with Remaining Counts
